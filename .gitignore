@@ -1,0 +1,24 @@
+
+# Maven
+target/
+.mvn/wrapper/maven-wrapper.jar
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Generated vector database
+data/
+
+# Logs
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
