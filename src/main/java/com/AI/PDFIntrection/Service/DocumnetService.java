@@ -20,18 +20,24 @@ public class DocumnetService {
 
     public DocumentResponseFormat uploadPdf(MultipartFile file) throws IOException {
         //Validate uploaded file
-        String fileName = file.getOriginalFilename();
         if(file == null ||file.isEmpty()) throw new IllegalArgumentException("Please Upload Pdf With Content!");
-        if(fileName == null || !fileName.toLowerCase().endsWith(".pdf")) throw new IllegalArgumentException("Please upload correct PDF file!");
+        String fileName = file.getOriginalFilename();
+        if(fileName == null || !fileName.toLowerCase().endsWith(".pdf")) throw new IllegalArgumentException("Please upload valid PDF file!");
+
+
+        //Checking file .pdf
+        if(!isValidPDF(file.getBytes())) throw new IllegalArgumentException("Invalid PDF content. Please upload a valid PDF!");
 
         //Convert pdf into spring resources
         ByteArrayResource resource = new ByteArrayResource(file.getBytes());
+
+
 
         // Read PDF file
         PagePdfDocumentReader pdfReader = new PagePdfDocumentReader(resource);
         List<Document> pages = pdfReader.read();
 
-        if(pages.isEmpty()) throw new IllegalArgumentException("Can't read text in pdf!");
+        if(pages.isEmpty()) throw new IllegalArgumentException("Can't read text from pdf!");
 
         // Store data in custom data type
         List<Document> documents = new ArrayList<>();
@@ -39,7 +45,7 @@ public class DocumnetService {
         for (Document page : pages)
         {
             Map<String, Object> metadata = new HashMap<>(page.getMetadata());
-            metadata.put("source:", fileName);
+            metadata.put("source", fileName);
 
             Document document = new Document(page.getText(), metadata);
             documents.add(document);
@@ -67,6 +73,22 @@ public class DocumnetService {
                 pages.size(),
                 chunks.size()
         );
+    }
+
+
+
+    // Method for checking .pdf file extension
+    private boolean isValidPDF(byte[] content)
+    {
+        if(content==null || content.length<5) return false;
+
+        String header = new String(
+                content,
+                0,
+                5,
+                java.nio.charset.StandardCharsets.US_ASCII
+        );
+        return header.equals("%PDF-");
     }
 
 
