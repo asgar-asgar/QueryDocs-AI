@@ -31,8 +31,6 @@ public class DocumnetService {
         //Convert pdf into spring resources
         ByteArrayResource resource = new ByteArrayResource(file.getBytes());
 
-
-
         // Read PDF file
         PagePdfDocumentReader pdfReader = new PagePdfDocumentReader(resource);
         List<Document> pages = pdfReader.read();
@@ -58,7 +56,6 @@ public class DocumnetService {
 
         vectorStore.add(chunks);
 
-
         // Save vectors permanently
         File directory = new File("data");
         if (!directory.exists()) {
@@ -67,7 +64,7 @@ public class DocumnetService {
         vectorStore.save(new File(directory, "vector-store.json"));
 
 
-         return new DocumentResponseFormat(
+        return new DocumentResponseFormat(
                 "Suceesfully PDF uploaded!",
                 fileName,
                 pages.size(),

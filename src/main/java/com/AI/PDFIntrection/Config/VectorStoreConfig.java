@@ -3,6 +3,7 @@ package com.AI.PDFIntrection.Config;
 
 import org.springframework.ai.embedding.EmbeddingModel;
 import org.springframework.ai.vectorstore.SimpleVectorStore;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -17,7 +18,7 @@ public class VectorStoreConfig {
             "data/vector-store.json";
 
     @Bean
-    public SimpleVectorStore vectorStore(EmbeddingModel embeddingModel) {
+    public SimpleVectorStore vectorStore(@Qualifier("googleGenAiTextEmbedding") EmbeddingModel embeddingModel) {
 
         SimpleVectorStore store =
                 SimpleVectorStore.builder(embeddingModel).build();

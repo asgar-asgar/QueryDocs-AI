@@ -12,7 +12,6 @@ import java.util.stream.Collectors;
 
 @Service
 public class QueryProcessongService {
-
     VectorStore vectorStore;
     ChatClient chatClient;
 
@@ -33,9 +32,11 @@ public class QueryProcessongService {
         //Generating SerachRequest obj to pass in SimilaritySearch for efficient vector Comparison
         SearchRequest request = SearchRequest.builder()
                 .query(query)
-                .topK(3)
+                .topK(6)
                 .similarityThreshold(0.5)
                 .build();
+
+
 
         List<Document> documents = vectorStore.similaritySearch(request);
 
@@ -75,6 +76,7 @@ public class QueryProcessongService {
             Provide the direct answer:
             """.formatted(context, query);
 
+
         // Passing prompt and generated vector inforation to LLM for response
         String answer = chatClient.prompt()
                 .user(prompt)
@@ -83,5 +85,6 @@ public class QueryProcessongService {
 
         return new QueryResponseFormat(query, answer, documents.size());
     }
+
 
 }
