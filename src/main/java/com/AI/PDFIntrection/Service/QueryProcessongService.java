@@ -29,6 +29,8 @@ public class QueryProcessongService {
             throw new IllegalArgumentException("Write a Query!");
         }
 
+        if (query.length() > 2000) throw new IllegalArgumentException("Question cannot exceed 2000 characters!");
+
         //Generating SerachRequest obj to pass in SimilaritySearch for efficient vector Comparison
         SearchRequest request = SearchRequest.builder()
                 .query(query)

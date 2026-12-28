@@ -15,7 +15,7 @@ import java.util.*;
 
 @Service
 public class DocumnetService {
-    SimpleVectorStore vectorStore;
+    private final SimpleVectorStore vectorStore;
     public DocumnetService(SimpleVectorStore simpleVectorStore){this.vectorStore=simpleVectorStore;}
 
     public DocumentResponseFormat uploadPdf(MultipartFile file) throws IOException {
@@ -32,10 +32,25 @@ public class DocumnetService {
         ByteArrayResource resource = new ByteArrayResource(file.getBytes());
 
         // Read PDF file
-        PagePdfDocumentReader pdfReader = new PagePdfDocumentReader(resource);
-        List<Document> pages = pdfReader.read();
+        List<Document> pages;
+        try
+        {
+            PagePdfDocumentReader pdfReader = new PagePdfDocumentReader(resource);
+            pages = pdfReader.read();
 
-        if(pages.isEmpty()) throw new IllegalArgumentException("Can't read text from pdf!");
+        } catch (Exception e) {
+            throw new IllegalArgumentException("Unable to read PDF. File may be corrupted or password-protected.");
+        }
+
+        if(pages.size() > 100) throw new IllegalArgumentException("We can't process more than 100 pages!");
+
+        //check is there any content in pages
+        boolean hasText = pages.stream()
+                .anyMatch(page -> page.getText() != null
+                && !page.getText().isBlank());
+
+        if(!hasText) throw new IllegalArgumentException("PDF contains no extractable text!");
+
 
         // Store data in custom data type
         List<Document> documents = new ArrayList<>();
@@ -53,6 +68,14 @@ public class DocumnetService {
         TokenTextSplitter splitter = TokenTextSplitter.builder().withChunkSize(300).build();
 
         List<Document> chunks = splitter.split(documents);
+
+
+        // Checking chunks
+        if (chunks.isEmpty()) {
+            throw new IllegalArgumentException(
+                    "No readable content found in PDF!"
+            );
+        }
 
         vectorStore.add(chunks);
 
