@@ -22,21 +22,32 @@ public class QueryProcessongService {
     }
 
 
-    public QueryResponseFormat queryProcess(String query)
+    public QueryResponseFormat queryProcess(String query, String docId)
     {
         if (query == null || query.isBlank())
         {
             throw new IllegalArgumentException("Write a Query!");
         }
 
+        // Checking Document is id wheater it is alread existed or not
+        if (docId == null || !docId.matches("[a-f0-9]{64}"))
+            throw new IllegalArgumentException("Invalid document ID!");
+
         if (query.length() > 2000) throw new IllegalArgumentException("Question cannot exceed 2000 characters!");
+
+
+        var filter = new org.springframework.ai.vectorstore.filter.FilterExpressionBuilder()
+                .eq("docId", docId).build();
 
         //Generating SerachRequest obj to pass in SimilaritySearch for efficient vector Comparison
         SearchRequest request = SearchRequest.builder()
                 .query(query)
                 .topK(6)
                 .similarityThreshold(0.5)
+                .filterExpression(filter)
                 .build();
+
+
 
 
 

@@ -15,9 +15,9 @@ public class QueryProcessController {
     public QueryProcessController(QueryProcessongService queryProcessongService){this.queryProcessongService = queryProcessongService;}
 
     @GetMapping("question")
-    public QueryResponseFormat chat(@RequestParam String query)
+    public QueryResponseFormat chat(@RequestParam String query, @RequestParam String docId)
     {
-        return queryProcessongService.queryProcess(query);
+        return queryProcessongService.queryProcess(query, docId);
     }
 
 }

@@ -52,6 +52,18 @@ public class DocumnetService {
         if(!hasText) throw new IllegalArgumentException("PDF contains no extractable text!");
 
 
+
+        //Create a unique ID for the document
+        String docId;
+        try {
+            var sha = java.security.MessageDigest.getInstance("SHA-256");
+            docId = java.util.HexFormat.of().formatHex(sha.digest(file.getBytes()));
+        } catch (java.security.NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
+
+
+
         // Store data in custom data type
         List<Document> documents = new ArrayList<>();
 
@@ -77,7 +89,15 @@ public class DocumnetService {
             );
         }
 
-        vectorStore.add(chunks);
+        //
+        List<Document> tagged = new ArrayList<>();
+        for (int i = 0; i < chunks.size(); i++) {
+            Map<String, Object> meta = new HashMap<>(chunks.get(i).getMetadata());
+            meta.put("docId", docId);
+            // Same ID on re-upload, so it overwrites instead of duplicating
+            tagged.add(new Document(docId + "-" + i, chunks.get(i).getText(), meta));
+        }
+        vectorStore.add(tagged);
 
         // Save vectors permanently
         File directory = new File("data");
@@ -89,6 +109,7 @@ public class DocumnetService {
 
         return new DocumentResponseFormat(
                 "Suceesfully PDF uploaded!",
+                docId,
                 fileName,
                 pages.size(),
                 chunks.size()
